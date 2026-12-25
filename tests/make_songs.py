@@ -51,6 +51,11 @@ def main():
     song("06 Plain.wav", "-c:a", "pcm_s16le", secs=8)
     (OUT / "07 Broken.mp3").write_bytes(bytes(range(256)) * 200)
     (OUT / "08 Empty.mp3").write_bytes(b"")
+    # Some downloaders write the length in a first frame of just 156 bytes, at a lower bitrate
+    d = song("09 Small header.mp3", *mp3, "-b:a", "192k", hz=600).read_bytes()
+    at = d.index(b"Info") if b"Info" in d[:2000] else d.index(b"Xing")
+    start, small = at - 36, b"\xff\xfb\x30\x40" + bytes(32) + b"Xing" + d[at + 4:at + 120]
+    (OUT / "09 Small header.mp3").write_bytes(small.ljust(156, b"\0") + d[start + 626 + (d[start + 2] >> 1 & 1):])
     (OUT / "notes.txt").write_text("not a song")
     (OUT / "background.png").write_bytes(cover("PNG", 256))
 

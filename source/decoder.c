@@ -104,13 +104,16 @@ static bool open_mp3(uint32_t size)
     uint32_t frames = 0;
     have_toc = false;
     const uint8_t *x = ptr + 4 + (a.v1 ? (a.channels == 1 ? 17 : 32) : (a.channels == 1 ? 9 : 17));
-    if (a.bytes > 160 && (!memcmp(x, "Xing", 4) || !memcmp(x, "Info", 4))) {
+    if (left >= a.bytes && x + 8 <= ptr + a.bytes && (!memcmp(x, "Xing", 4) || !memcmp(x, "Info", 4))) {
+        const uint8_t *end = ptr + a.bytes;   // this frame can be as small as 156 bytes
         uint32_t flags = be32(x + 4);
         x += 8;
-        if (flags & 1) { frames = be32(x); x += 4; }
+        if ((flags & 1) && x + 4 <= end) { frames = be32(x); x += 4; }
         if (flags & 2) x += 4;
-        if (flags & 4) { memcpy(toc, x, 100); have_toc = true; }
+        if ((flags & 4) && x + 100 <= end) { memcpy(toc, x, 100); have_toc = true; }
         ptr += a.bytes; left -= a.bytes;
+        // Its bitrate says nothing about the song's, so go by the frame after it
+        if (left >= 4 && parse_frame(ptr, &b) && b.rate == a.rate) inf.kbps = a.kbps = b.kbps;
     } else if (a.bytes > 60 && !memcmp(ptr + 36, "VBRI", 4)) {
         frames = be32(ptr + 36 + 14);
         ptr += a.bytes; left -= a.bytes;

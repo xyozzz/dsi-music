@@ -49,6 +49,7 @@ if PART == "basics":
         "06": "1|WAV|44100|2|1411|8|06 Plain||||||0",
         "07": "0||0|0|0|0|07 Broken||||||0",
         "08": "0||0|0|0|0|08 Empty||||||0",
+        "09": "1|MP3|44100|2|192|20|09 Small header||||||0",
     }
     for k, w in want.items():
         g, w = run("info", songs[k]).strip().split("|"), w.split("|")
@@ -75,7 +76,7 @@ if PART == "decode":
         check(f"decode {k}", err < 40, f"largest error {err}, offset {at}, {len(a) / rate:.2f} s")
 
 if PART == "seek":
-    for k, hz, secs in (("01", 440, 20), ("02", 300, 60), ("06", 440, 8)):
+    for k, hz, secs in (("01", 440, 20), ("02", 300, 60), ("06", 440, 8), ("09", 600, 20)):
         for part in (0.25, 0.5, 0.8):
             ms = int(secs * part * 1000)
             run("pcm", songs[k], tmp / "s.pcm", ms)
