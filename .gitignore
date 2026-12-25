@@ -1,0 +1,8 @@
+build/
+/*.nds
+tests/nitrofs/
+__pycache__/
+*.part
+*.log
+*.cfg
+.env*
