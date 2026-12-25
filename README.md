@@ -51,6 +51,16 @@ python3 tools/convert.py --background photo.jpg -o /path/to/sdcard/music
 
 `--bitrate 128` makes smaller files; the default is 160.
 
+## Songs from SoundCloud
+
+`tools/soundcloud.py` downloads songs or playlists as MP3s, with the title, artist and cover inside. It has only been tested on CachyOS, and needs `yt-dlp` and `ffmpeg`. Only download music you're allowed to.
+
+```
+python3 tools/soundcloud.py https://soundcloud.com/artist/song -o /path/to/sdcard/music
+```
+
+Songs already in the folder are skipped; add `--replace` to download them again.
+
 ## Building
 
 `./build.sh` builds the app; it needs Docker. `tests/run.sh` checks everything that doesn't need a DSi.
