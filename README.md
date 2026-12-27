@@ -4,6 +4,8 @@ A simple music player for a modded Nintendo DSi. Put songs in a folder on the SD
 
 ![DSi Music playing a song on a Nintendo DSi](docs/dsi-music.jpg)
 
+**[Download the latest version](https://github.com/xyozzz/dsi-music/releases/latest)**
+
 It needs a DSi that runs homebrew in DSi mode, for example with Unlaunch and TWiLight Menu++. It doesn't run on a DS or DS Lite.
 
 ## Setup
