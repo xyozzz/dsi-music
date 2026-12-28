@@ -12,6 +12,7 @@
 #include "audio.h"
 #include "image.h"
 #include "queue.h"
+#include "quit.h"
 #include "ui.h"
 
 #ifndef MUSIC_DIR
@@ -57,12 +58,21 @@ static void video_init(void)
     lcdMainOnTop();
 }
 
+// Back to TWiLight Menu++
+static void leave(void)
+{
+    audio_stop();
+    powerOn(PM_BACKLIGHT_TOP | PM_BACKLIGHT_BOTTOM);
+    swiWaitForVBlank();
+    exit(0);
+}
+
 static void stop_with(const char *const *lines)
 {
     ui_message(lines);
     show_both();
-    do { swiWaitForVBlank(); scanKeys(); } while (!(keysDown() & KEY_START));
-    exit(0);
+    do { swiWaitForVBlank(); scanKeys(); } while (!(keysDown() & KEY_START) && !quit_asked);
+    leave();
 }
 
 // ---- Songs ----
@@ -124,8 +134,10 @@ static bool while_loading(void)
     stashed_keys |= keysDown();
     ui.pos_ms = audio_pos_ms();
     if (!lid_closed) { ui_tick_top(&ui); show_both(); }
-    return stashed_keys & ~KEY_LID;
+    return quit_asked || (stashed_keys & ~KEY_LID);
 }
+
+static bool quitting(void) { return quit_asked; }
 
 static void load_background(void)
 {
@@ -133,7 +145,7 @@ static void load_background(void)
     char path[64];
     for (int i = 0; i < 4 && !ui_have_background; i++) {
         snprintf(path, sizeof path, MUSIC_DIR "/%s", names[i]);
-        ui_have_background = image_load(path, 0, 0, false, ui_background, SCR_W, SCR_H, NULL) == IMG_OK;
+        ui_have_background = image_load(path, 0, 0, false, ui_background, SCR_W, SCR_H, quitting) == IMG_OK;
     }
 }
 
@@ -320,6 +332,7 @@ int main(int argc, char **argv)
     video_init();
     irqSet(IRQ_VBLANK, on_vblank);
     irqEnable(IRQ_VBLANK);
+    quit_init();
 #ifdef TEST_BUILD
     if (!nitroFSInit(NULL)) stop_with((const char *const[]) { "No songs in the test build.", NULL });
 #else
@@ -350,6 +363,7 @@ int main(int argc, char **argv)
 
     int start_held = 0;
     for (;;) {
+        if (quit_asked) leave();
         // Decode a little each frame: 3 is about five times what playing needs
         uint32_t frame = vblanks;
         for (int i = 0; i < 3 && vblanks == frame; i++) audio_pump(1);
@@ -376,6 +390,6 @@ int main(int argc, char **argv)
         if (redraw) ui_draw_bottom(&ui, pressed);
 
         start_held = held & KEY_START ? start_held + 1 : 0;
-        if (start_held > 45) { audio_stop(); return 0; }
+        if (start_held > 45) leave();
     }
 }
