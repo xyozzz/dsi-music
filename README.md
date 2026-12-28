@@ -40,7 +40,7 @@ The buttons along the bottom of the touch screen are: song list, shuffle, previo
 | X | Open or close the list |
 | Y | Shuffle |
 | SELECT | Repeat |
-| START (hold) | Exit |
+| START (hold) or the power button | Exit |
 
 Close the lid and the music carries on, with L and R still working. If it's paused, the DSi sleeps instead.
 
